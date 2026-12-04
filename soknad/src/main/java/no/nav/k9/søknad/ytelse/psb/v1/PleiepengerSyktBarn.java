@@ -37,8 +37,7 @@ import no.nav.k9.søknad.ytelse.psb.v1.tilsyn.Tilsynsordning;
 public class PleiepengerSyktBarn implements Ytelse {
 
     @Valid
-    @NotNull
-    @JsonProperty(value = "barn", required = true)
+    @JsonProperty(value = "barn")
     private Barn barn;
 
     @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -119,7 +118,7 @@ public class PleiepengerSyktBarn implements Ytelse {
     }
 
     public PleiepengerSyktBarn medBarn(Barn barn) {
-        this.barn = Objects.requireNonNull(barn, "barn");
+        this.barn = barn;
         return this;
     }
 
@@ -333,7 +332,7 @@ public class PleiepengerSyktBarn implements Ytelse {
 
     @Override
     public List<Person> getBerørtePersoner() {
-        return List.of(barn); // kjenner ikke de andre søkerne her, kun pleietrengende som er identifisert
+        return barn == null ? List.of() : List.of(barn);
     }
 
     @Override
