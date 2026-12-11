@@ -23,7 +23,7 @@ public class PleiepengerSyktBarnSøknadValidator extends SøknadValidator<Søkna
         if (søker == null || barnList == null || barnList.isEmpty()) {
             return;
         }
-        if (barnList.stream().anyMatch(person -> person.getPersonIdent() != null && person.getPersonIdent().equals(søker.getPersonIdent()))) {
+        if (barnList.stream().anyMatch(person -> person != null && person.getPersonIdent() != null && person.getPersonIdent().equals(søker.getPersonIdent()))) {
             feil.add(new Feil("søker", "søkerSammeSomBarn", "Søker kan ikke være barn."));
         }
     }

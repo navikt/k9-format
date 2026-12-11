@@ -57,6 +57,16 @@ class ValideringTest {
     }
 
     @Test
+    void søknadUtenBarnHarIngenValideringsFeil() {
+        var ytelse = YtelseEksempel.minimumYtelseMedSøknadsperiode(TEST_PERIODE).medBarn(null);
+        var søknad = SøknadEksempel.søknad(ytelse);
+
+        assertThat(ytelse.getBarn()).isNull();
+        assertThat(søknad.getBerørtePersoner()).isEmpty();
+        verifyIngenFeil(søknad);
+    }
+
+    @Test
     void mottattDatoKanIkkeVæreIFremtiden() {
         final Periode søknadsperiode = new Periode(LocalDate.now(), LocalDate.now().plusMonths(2));
         final Søknad søknad = SøknadEksempel.minimumSøknad(søknadsperiode);

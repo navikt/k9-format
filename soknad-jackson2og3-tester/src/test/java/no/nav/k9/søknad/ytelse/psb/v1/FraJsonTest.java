@@ -1,6 +1,7 @@
 package no.nav.k9.søknad.ytelse.psb.v1;
 
 import static no.nav.k9.søknad.ytelse.psb.v1.ValiderUtil.verifyIngenFeil;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -10,6 +11,8 @@ import no.nav.k9.søknad.JsonUtils;
 import no.nav.k9.søknad.JsonUtilsJackson2;
 import no.nav.k9.søknad.Søknad;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class FraJsonTest {
 
@@ -21,6 +24,24 @@ class FraJsonTest {
     @Test
     public void minimumSøknadJson() {
         jsonDeserializeSerializeTest("minimum-søknad.json");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "\"barn\": null,"})
+    void søknadJsonUtenBarn(String barn) {
+        var barnJson = """
+            "barn": {
+                  "norskIdentitetsnummer": null,
+                  "fødselsdato": "2021-04-22"
+                },""";
+        var json = jsonFromFile("minimum-søknad.json");
+        assertThat(json).contains(barnJson);
+
+        var søknad = JsonUtils.fromString(json.replace(barnJson, barn), Søknad.class);
+
+        assertThat(((PleiepengerSyktBarn) søknad.getYtelse()).getBarn()).isNull();
+        assertThat(søknad.getBerørtePersoner()).isEmpty();
+        verifyIngenFeil(søknad);
     }
 
     @Test
