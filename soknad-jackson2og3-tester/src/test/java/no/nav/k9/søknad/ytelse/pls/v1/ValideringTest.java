@@ -49,6 +49,27 @@ class ValideringTest {
     }
 
     @Test
+    void ukjentPleietrengendeErGyldigISøknad() {
+        var søknad = SøknadEksempel.søknadMedArbeidstid(TEST_PERIODE);
+        ((PleipengerLivetsSluttfase) søknad.getYtelse()).medPleietrengende(new Pleietrengende().medUkjentPleietrengende());
+
+        verifyIngenFeil(søknad);
+
+        var deserialisert = JsonUtils.fromString(JsonUtils.toString(søknad), Søknad.class);
+        assertThat(((PleipengerLivetsSluttfase) deserialisert.getYtelse()).getPleietrengende().isUkjent()).isTrue();
+        verifyIngenFeil(deserialisert);
+    }
+
+    @Test
+    void ukjentPleietrengendeKanIkkeHaIdentitet() {
+        var medFnr = new Pleietrengende().medUkjentPleietrengende().medNorskIdentitetsnummer(TestUtils.okNorskIdentitetsnummerBarn());
+        var medFødselsdato = new Pleietrengende().medUkjentPleietrengende().medFødselsdato(LocalDate.now().minusYears(70));
+
+        feilInneholder(new no.nav.k9.søknad.TestValidator().verifyHarFeil(medFnr), "ukjentMedIdentitet", "ukjentMedIdentitet");
+        feilInneholder(new no.nav.k9.søknad.TestValidator().verifyHarFeil(medFødselsdato), "ukjentMedIdentitet", "ukjentMedIdentitet");
+    }
+
+    @Test
     void barnKanIkkeVæreSøker() {
         var søknadsperiode = new Periode(LocalDate.now(), LocalDate.now().plusWeeks(4));
 

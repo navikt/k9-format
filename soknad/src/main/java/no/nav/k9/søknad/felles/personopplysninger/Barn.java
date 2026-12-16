@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertFalse;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.PastOrPresent;
 
@@ -70,9 +71,15 @@ public class Barn implements Person {
                 ||  ukjent;
     }
 
+    @AssertFalse(message = "[ukjentMedIdentitet] Ukjent barn kan ikke ha norskIdentitetsnummer eller fødselsdato.")
+    private boolean isUkjentMedIdentitet() {
+        return ukjent
+            && ((norskIdentitetsnummer != null && norskIdentitetsnummer.getVerdi() != null) || fødselsdato != null);
+    }
+
     @Override
     public int hashCode() {
-        return Objects.hash(norskIdentitetsnummer, fødselsdato);
+        return Objects.hash(norskIdentitetsnummer, fødselsdato, ukjent);
     }
 
     @Override
@@ -83,6 +90,7 @@ public class Barn implements Person {
             return false;
         var other = (Barn) obj;
         return Objects.equals(getPersonIdent(), other.getPersonIdent())
-            && Objects.equals(getFødselsdato(), other.getFødselsdato());
+            && Objects.equals(getFødselsdato(), other.getFødselsdato())
+            && ukjent == other.ukjent;
     }
 }

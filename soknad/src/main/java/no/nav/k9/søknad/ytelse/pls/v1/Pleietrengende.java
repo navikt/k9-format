@@ -86,6 +86,12 @@ public class Pleietrengende implements Person {
         return this.getPersonIdent() != null && this.fødselsdato != null;
     }
 
+    @AssertFalse(message = "[ukjentMedIdentitet] Ukjent pleietrengende kan ikke ha norskIdentitetsnummer eller fødselsdato.")
+    private boolean isUkjentMedIdentitet() {
+        return ukjent
+            && ((norskIdentitetsnummer != null && norskIdentitetsnummer.getVerdi() != null) || fødselsdato != null);
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (obj == this)
@@ -95,12 +101,13 @@ public class Pleietrengende implements Person {
         var other = (Pleietrengende) obj;
 
         return Objects.equals(norskIdentitetsnummer, other.norskIdentitetsnummer)
-                && Objects.equals(fødselsdato, other.fødselsdato);
+                && Objects.equals(fødselsdato, other.fødselsdato)
+                && ukjent == other.ukjent;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(norskIdentitetsnummer, fødselsdato);
+        return Objects.hash(norskIdentitetsnummer, fødselsdato, ukjent);
     }
 
 }
